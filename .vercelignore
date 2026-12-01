@@ -3,7 +3,7 @@
 .env
 .env.*
 !.env.example
-reports/
+/reports/
 research_notes/
 .superpowers/
 .gstack/
