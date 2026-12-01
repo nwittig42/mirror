@@ -243,3 +243,21 @@ describe("topBuyerCompetitor", () => {
     expect(topBuyerCompetitor(checks.slice(0, 1))).toEqual({ name: "Rose City Plumbing", mentions: 1 });
   });
 });
+
+describe("reconcileCompetitors spellings", () => {
+  it("treats accents and apostrophes as the same business, keeping the known spelling", () => {
+    const result = reconcileCompetitors({
+      known: ["Café Dulce", "Bird's Nest Café"],
+      ignored: [],
+      discovered: ["Cafe Dulce", "Birds Nest Cafe", "Bird’s Nest Café", "Nature's Brew"],
+      practiceNames: ["Jacks N Joe"],
+    });
+    expect(result.newlyDiscovered).toEqual(["Nature's Brew"]);
+    expect(result.all).toEqual(["Café Dulce", "Bird's Nest Café", "Nature's Brew"]);
+  });
+
+  it("still drops a platform spelled with a curly apostrophe", () => {
+    const result = reconcileCompetitors({ known: [], ignored: [], discovered: ["Angie’s List"], practiceNames: ["Harbor Plumbing"] });
+    expect(result.all).toEqual([]);
+  });
+});

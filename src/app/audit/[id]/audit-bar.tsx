@@ -84,11 +84,14 @@ export function stageLine(p: AuditProgress): string {
 /**
  * The audit's progress, pinned to the top of every onboarding step. It says
  * what the audit is doing and how far along it is, and when the result is
- * ready. The result itself is never shown here: it opens in the dashboard.
+ * ready. The result itself is never shown here: it opens in the dashboard,
+ * and once it is ready the bar carries the way in for someone who has a login.
  */
-export function AuditBar({ startedAt }: {
+export function AuditBar({ startedAt, canOpen = false }: {
   /** When the audit was started, epoch ms, so the clock survives the page moving between steps. */
   startedAt: number;
+  /** The person looking is signed in to this business, so the finished audit can be opened from here. */
+  canOpen?: boolean;
 }) {
   const progress = useAuditProgress();
   const running = !SETTLED.has(progress.stage);
@@ -121,6 +124,7 @@ export function AuditBar({ startedAt }: {
             </span>
           )}
           {!done && <span className="clock">{elapsed === null ? "About a minute or two" : clock(elapsed)}</span>}
+          {done && canOpen && <a className="open" href="/app">Open my audit →</a>}
         </div>
         <div
           className={done ? "mk-progress" : "mk-progress mk-progress-live"}

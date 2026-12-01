@@ -156,6 +156,19 @@ describe("the audit page", () => {
     expect(page).toContain(`href="/audit/${lead.id}?step=done"`);
   });
 
+  it("puts the way into a finished audit in the bar and on the call step, for someone signed in", async () => {
+    process.env.CALENDLY_URL = "https://calendly.com/mirror/30min";
+    const practiceId = await practice();
+    const userId = await member(practiceId);
+    session.mockResolvedValue({ user: { id: userId } });
+    const lead = await seedLead({ practiceId, status: "ready", email: "dale@harbor.example" });
+    const page = text(await audit(lead.id, "call"));
+    expect(page).toContain("Your audit is ready");
+    expect(page).toContain('<a class="open" href="/app">');
+    expect(page).toContain("Open my audit");
+    expect(page).not.toContain("Skip, show me my audit");
+  });
+
   it("goes straight to the wait with no scheduling link, and after the call step", async () => {
     const practiceId = await practice();
     const userId = await member(practiceId);

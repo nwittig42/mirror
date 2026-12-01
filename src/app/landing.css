@@ -3403,6 +3403,22 @@
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
+.mk-audit-bar-head .open {
+  margin-left: auto;
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.mk-audit-bar-head .open:hover {
+  opacity: 0.86;
+}
+.mk-audit-bar-head:has(.open) {
+  align-items: center;
+}
 .mk-audit-bar .mk-progress {
   margin-top: 10px;
 }

@@ -86,7 +86,7 @@ export default async function AuditPage({ params, searchParams }: {
     <div className="mk mk-audit-page">
       <LandingNav />
       <AuditProgressProvider leadId={id} initial={progress}>
-        <AuditBar startedAt={lead.createdAt.getTime()} />
+        <AuditBar startedAt={lead.createdAt.getTime()} canOpen={signedInAsMember} />
         <main style={{ flex: 1 }}>
           <section className="mk-section">
             <div className="mk-inner mk-onboard">

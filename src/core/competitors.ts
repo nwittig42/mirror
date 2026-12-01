@@ -32,9 +32,13 @@ export function canonicalName(name: string): string {
     .replace(/\s+/g, " ");
 }
 
-/** Case- and whitespace-insensitive identity for a business name. */
+/**
+ * Identity for a business name: case, spacing, accents and apostrophes don't
+ * count, so "Café Dulce" and "Cafe Dulce", or "Bird's Nest" and "Birds
+ * Nest", are one business however an AI tool happened to spell it.
+ */
 export function nameKey(name: string): string {
-  return canonicalName(name).toLowerCase();
+  return canonicalName(name).normalize("NFD").replace(/\p{M}/gu, "").replace(/['’‘`]/g, "").toLowerCase();
 }
 
 /** nameKey with punctuation and spaces gone too, so "Dunkin'" and "Dunkin" are one business. */
@@ -57,10 +61,10 @@ export const KNOWN_PLATFORMS: readonly string[] = [
   "avvo", "findlaw", "justia", "expertise.com", "three best rated",
 ];
 
-const PLATFORM_KEYS = new Set(KNOWN_PLATFORMS);
+const PLATFORM_KEYS = new Set(KNOWN_PLATFORMS.map(nameKey));
 
 function isPlatform(key: string): boolean {
-  return PLATFORM_KEYS.has(key.replace(/’/g, "'"));
+  return PLATFORM_KEYS.has(key);
 }
 
 interface PracticeName {
@@ -112,10 +116,12 @@ export function reconcileCompetitors(args: {
   discovered: string[];
   practiceNames: string[];
 }): { all: string[]; newlyDiscovered: string[] } {
+  // Tokens come from the name as written: the matcher reads a trailing
+  // possessive ("Harbor Plumbing's") off the apostrophe, which the key drops.
+  const written = (name: string) => canonicalName(name).toLowerCase();
   const practice: PracticeName[] = args.practiceNames
-    .map(nameKey)
-    .filter(key => key.length > 0)
-    .map(key => ({ key, tokens: nameTokens(key) }));
+    .map(name => ({ key: nameKey(name), tokens: nameTokens(written(name)) }))
+    .filter(p => p.key.length > 0);
   const ignoredKeys = args.ignored.map(nameKey);
   const seenKeys = args.known.map(nameKey);
   const newlyDiscovered: string[] = [];
@@ -126,7 +132,7 @@ export function reconcileCompetitors(args: {
   for (const raw of args.discovered) {
     const key = nameKey(raw);
     if (!key || matchesAny(key, seenKeys) || matchesAny(key, ignoredKeys)) continue;
-    if (isPracticeName(key, nameTokens(key), practice) || isPlatform(key)) continue;
+    if (isPracticeName(key, nameTokens(written(raw)), practice) || isPlatform(key)) continue;
     seenKeys.push(key);
     newlyDiscovered.push(canonicalName(raw));
   }
